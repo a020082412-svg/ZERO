@@ -1,0 +1,19 @@
+{
+  "xp": 2550,
+  "level": 26,
+  "skills": {
+    "economia": 47,
+    "redaccion": 51,
+    "idiomas": 45,
+    "codigo": 41,
+    "investigacion": 36,
+    "computer_use": 14
+  },
+  "skill_tree": {
+    "analisis_financiero": true,
+    "escritura_avanzada": true,
+    "multilingue": true,
+    "arquitectura_software": true,
+    "investigacion_autonoma": true
+  }
+}

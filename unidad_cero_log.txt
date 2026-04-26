@@ -1,0 +1,1000 @@
+
+[2026-04-25 18:31:04] 
+==================================================
+MODO AUTÓNOMO INICIADO - 20 ciclos
+==================================================
+
+[2026-04-25 18:31:04] ENTRENAMIENTO [CODIGO]: bases de datos SQLite en Python
+
+[2026-04-25 18:32:19] Reto de código:
+¡Claro! Aquí te presento el reto:
+
+**Reto: "Biblioteca Digital"**
+
+Tienes que crear una aplicación que gestione una base de datos de libros ut[2D[K
+utilizando SQLite y Python. La aplicación debe tener las siguientes funcion[7D[K
+funcionalidades:
+
+1. Crear una tabla llamada "libros" con los campos:
+	* `id` (clave primaria, tipo entero)
+	* `title` (título del libro, tipo texto)
+	* `author` (autor del libro, tipo texto)
+	* `published_date` (fecha de publicación, tipo fecha)
+2. Insertar 10 libros en la tabla "libros" con datos ficticios.
+3. Crear una función que permita buscar libros por título o autor.
+4. Implementar un método que devuelva los libros publicados en un año espec[5D[K
+específico.
+5. Crear un reporte que muestre la lista de todos los libros, incluyendo el[2D[K
+el título, autor y fecha de publicación.
+
+**Especificaciones adicionales:**
+
+* Utiliza el módulo `sqlite3` para interactuar con la base de datos SQLite.[7D[K
+SQLite.
+* Utiliza el módulo `datetime` para manejar fechas en Python.
+* No utilizar variables globales.
+* Documenta tus funciones y métodos con comentarios.
+
+**Pista adicional:** Considera utilizar clases y objetos para modelar los l[1D[K
+libros y sus atributos.
+
+¡Buena suerte!
+
+Solución:
+Aquí te dejo la solución en Python:
+```python
+import sqlite3
+from datetime import date
+
+class Libro:
+    def __init__(self, id, title, author, published_date):
+        self.id = id
+        self.title = title
+        self.author = author
+        self.published_date = published_date
+
+def crear_base_datos():
+    conn = sqlite3.connect("biblioteca.db")
+    cursor = conn.cursor()
+    cursor.execute("""
+        CREATE TABLE libros (
+            id INTEGER PRIMARY KEY,
+            title TEXT NOT NULL,
+            author TEXT NOT NULL,
+            published_date DATE NOT NULL
+        );
+    """)
+    conn.commit()
+    conn.close()
+
+def insertar_libros():
+    conn = sqlite3.connect("biblioteca.db")
+    cursor = conn.cursor()
+    libros = [
+        Libro(1, "El Señor de los Cuerdos", "George R.R. Martin", date(2014[9D[K
+date(2014, 5, 28)),
+        Libro(2, "1984", "George Orwell", date(1949, 6, 8)),
+        # ...
+    ]
+    for libro in libros:
+        cursor.execute("""
+            INSERT INTO libros (id, title, author, published_date)
+            VALUES (?, ?, ?, ?);
+        """, (libro.id, libro.title, libro.author, libro.published_date))
+    conn.commit()
+    conn.close()
+
+def buscar_libros(titulo=None, autor=None):
+    conn = sqlite3.connect("biblioteca.db")
+    cursor = conn.cursor()
+    if titulo and autor:
+        cursor.execute("""
+            SELECT * FROM libros
+            WHERE title LIKE ? AND author LIKE ?
+        """, ("%{}%".format(titulo), "%{}%".format(autor)))
+    elif titulo:
+        cursor.execute("""
+            SELECT * FROM libros
+            WHERE title LIKE ?
+        """, ("%{}%".format(titulo),))
+    elif autor:
+        cursor.execute("""
+            SELECT * FROM libros
+            WHERE author LIKE ?
+        """, ("%{}%".format(autor),))
+    else:
+        cursor.execute("SELECT * FROM libros;")
+    resultados = cursor.fetchall()
+    conn.close()
+    return [Libro(*fila) for fila in resultados]
+
+def get_libros_por_año(año):
+    conn = sqlite3.connect("biblioteca.db")
+    cursor = conn.cursor()
+    cursor.execute("""
+        SELECT * FROM libros
+        WHERE published_date LIKE ?
+    """, ("%{}-01-01".format(año),))
+    resultados = cursor.fetchall()
+    conn.close()
+    return [Libro(*fila) for fila in resultados]
+
+def generar_reporte():
+    conn = sqlite3.connect("biblioteca.db")
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM libros;")
+    resultados = cursor.fetchall()
+    conn.close()
+    reporte = ""
+    for libro in resultados:
+        reporte += "{} - {} (publicado en {})".format(libro.title, libro.au[8D[K
+libro.author, libro.published_date)
+        reporte += "\n"
+    return reporte
+
+crear_base_datos()
+insertar_libros()
+
+# Ejemplo de uso
+print(generar_reporte())
+libros = buscar_libros(titulo="El Señor de los Cuerdos")
+for libro in libros:
+    print(libro.title)
+
+libros = get_libros_por_año(2014)
+for libro in libros:
+    print(libro.title, libro.author)
+
+[2026-04-25 18:34:07] 
+==================================================
+MODO AUTÓNOMO INICIADO - 20 ciclos
+==================================================
+
+[2026-04-25 18:34:08] ENTRENAMIENTO [CODIGO]: patrones de diseño en Python
+
+[2026-04-25 18:34:33] Reto de código:
+¡Claro! Aquí tienes el reto:
+
+**Reto: Implementación de Patron de diseño Singleton**
+
+Crear una clase llamada `Logger` que implemente el patrón de diseño Singlet[7D[K
+Singleton. La clase debe ser capaz de mantener un único objeto instancia, y[1D[K
+y permitir a los clientes acceder al mismo objeto instancia a través de un [K
+método estático `getInstance()`.
+
+La clase `Logger` debe tener dos métodos adicionales: `logInfo()` que impri[5D[K
+imprima un mensaje en la consola con un nivel de información (INFO), y `log[4D[K
+`logError()` que imprima un mensaje en la consola con un nivel de error (ER[3D[K
+(ERROR).
+
+**Requisitos**:
+
+1. La instancia única del objeto `Logger` debe ser creada solo una vez cuan[4D[K
+cuando se llama al método `getInstance()`.
+2. El método `logInfo()` debe imprimir el mensaje en la consola con un nive[4D[K
+nivel de información (INFO).
+3. El método `logError()` debe imprimir el mensaje en la consola con un niv[3D[K
+nivel de error (ERROR).
+
+**Pista**: Puedes utilizar una variable estática para mantener el objeto in[2D[K
+instancia único.
+
+¡Buena suerte!
+
+Solución:
+Aquí te dejo la implementación del reto en Python:
+```
+class Logger:
+    _instance = None
+
+    def __new__(cls):
+        if cls._instance is None:
+            cls._instance = super(Logger, cls).__new__(cls)
+        return cls._instance
+
+    @staticmethod
+    def getInstance():
+        return Logger()._instance
+
+    def logInfo(self, message):
+        print(f"[INFO] {message}")
+
+    def logError(self, message):
+        print(f"[ERROR] {message}")
+```
+
+[2026-04-25 18:34:34] LEVEL UP → 2
+
+[2026-04-25 18:35:35] ENTRENAMIENTO [ECONOMIA]: PIB de México 2025
+
+[2026-04-25 18:36:20] Análisis económico:
+Agradezco la oportunidad de analizar el tema del PIB de México para el año [K
+2025. A continuación, te presento los 5 puntos clave que considero importan[8D[K
+importantes:
+
+1. **Crecimiento económico**: El Banco Mundial prevé un crecimiento económi[7D[K
+económico anual de aproximadamente el 2,5% para México en 2025, lo que sign[4D[K
+significa una recuperación lenta pero segura después de la pandemia COVID-1[7D[K
+COVID-19. Esto se debe a la estabilidad política y monetaria, así como a la[2D[K
+la recuperación de las inversiones extranjeras.
+
+2. **Inversión extranjera**: La inversión extranjera directa (IED) en Méxic[5D[K
+México es un factor clave para el crecimiento económico del país. En 2025, [K
+se espera que la IED aumente un 3,5% anual, lo que beneficiará a sectores c[1D[K
+como manufactura, energía y servicios.
+
+3. **Inflación**: La inflación en México ha sido un tema preocupante en los[3D[K
+los últimos años, pero para 2025 se prevé una reducción moderada de la infl[4D[K
+inflación anual, situándose alrededor del 3,2%. Esto se debe a la estabilid[9D[K
+estabilidad monetaria y el control sobre los precios.
+
+4. **Sector servicios**: El sector servicios es el más grande y dinámico de[2D[K
+de la economía mexicana. En 2025, se espera un crecimiento anual del 3% en [K
+este sector, impulsado por la expansión de la educación, la salud y los ser[3D[K
+servicios financieros.
+
+5. **Desafíos estructurales**: Aunque México está experimentando una recupe[6D[K
+recuperación económica, aún enfrenta desafíos estructurales como la desigua[7D[K
+desigualdad económica, la falta de infraestructura y la baja productividad [K
+laboral. Para 2025, es importante que el país siga trabajando en solucionar[10D[K
+solucionar estos problemas para garantizar un crecimiento sostenible y equi[4D[K
+equitativo.
+
+En resumen, el PIB de México para el año 2025 se verá influenciado por fact[4D[K
+factores como el crecimiento económico, la inversión extranjera, la inflaci[7D[K
+inflación y el sector servicios. Sin embargo, es importante reconocer los d[1D[K
+desafíos estructurales que enfrenta el país y trabajar en solucionarlos par[3D[K
+para garantizar un crecimiento sostenible y equitativo.
+
+[2026-04-25 18:36:20] LEVEL UP → 3
+
+[2026-04-25 18:37:22] ENTRENAMIENTO [CODIGO]: bases de datos SQLite en Python
+
+[2026-04-25 18:38:45] Reto de código:
+¡Claro! Aquí te presento el reto:
+
+**Reto: "La biblioteca del pueblo"**
+
+Tienes que crear una base de datos SQLite con la siguiente estructura:
+
+* Una tabla llamada "Autores" con campos para nombre y apellidos
+* Una tabla llamada "Libros" con campos para título, autor (llave foránea h[1D[K
+hacia la tabla Autores) y número de páginas
+* Una tabla llamada "Prestamos" con campos para libro (llave foránea hacia [K
+la tabla Libros), fecha de préstamo y fecha de devolución
+
+La tarea es crear un programa en Python que permita realizar las siguientes[10D[K
+siguientes operaciones:
+
+1. Crear una base de datos SQLite vacía
+2. Insertar los autores y libros en la base de datos
+3. Permitir al usuario buscar un libro por título o autor, mostrar su infor[5D[K
+información y la lista de préstamos asociados (si existen)
+4. Permitir al usuario realizar un préstamo de un libro (asignando una fech[4D[K
+fecha de devolución) y actualizar la tabla Prestamos correspondiente
+5. Mostrar la cantidad total de libros prestados y el número de días que ha[2D[K
+han pasado desde el último préstamo
+
+¡Buena suerte!
+
+Solución:
+Aquí te presento el código en Python para resolver el reto:
+```
+import sqlite3
+
+# Conectar a la base de datos
+conn = sqlite3.connect("biblioteca.db")
+cursor = conn.cursor()
+
+# Crear las tablas
+cursor.execute("""
+    CREATE TABLE Autores (
+        id INTEGER PRIMARY KEY,
+        nombre TEXT NOT NULL,
+        apellidos TEXT NOT NULL
+    );
+""")
+cursor.execute("""
+    CREATE TABLE Libros (
+        id INTEGER PRIMARY KEY,
+        titulo TEXT NOT NULL,
+        autor_id INTEGER NOT NULL,
+        paginas INTEGER NOT NULL,
+        FOREIGN KEY (autor_id) REFERENCES Autores(id)
+    );
+""")
+cursor.execute("""
+    CREATE TABLE Prestamos (
+        id INTEGER PRIMARY KEY,
+        libro_id INTEGER NOT NULL,
+        fecha_prestamo DATE NOT NULL,
+        fecha_devolucion DATE,
+        FOREIGN KEY (libro_id) REFERENCES Libros(id)
+    );
+""")
+
+# Insertar autores y libros
+autores = [
+    {"nombre": "Juan", "apellidos": "Pérez"},
+    {"nombre": "Maria", "apellidos": "González"},
+    # ...
+]
+for autor in autores:
+    cursor.execute("INSERT INTO Autores (nombre, apellidos) VALUES (?, ?)",[4D[K
+?)", tuple(autor.values()))
+
+libros = [
+    {"titulo": "El hobbit", "autor_id": 1, "paginas": 300},
+    {"titulo": "El Señor de los Cielos", "autor_id": 2, "paginas": 800},
+    # ...
+]
+for libro in libros:
+    cursor.execute("INSERT INTO Libros (titulo, autor_id, paginas) VALUES ([1D[K
+(?, ?, ?)", tuple(list(libro.values()) + [libro["autor_id"]]))
+
+# Función para buscar un libro
+def buscar_libro(titulo=None, autor=None):
+    query = "SELECT * FROM Libros WHERE 1"
+    if titulo:
+        query += f" AND titulo LIKE '%{titulo}%'"
+    if autor:
+        query += f" AND autor_id IN (SELECT id FROM Autores WHERE nombre LI[2D[K
+LIKE '%{autor}%' OR apellidos LIKE '%{autor}%')"
+    cursor.execute(query)
+    libro = cursor.fetchone()
+    if libro:
+        print(f"Información del libro: {libro[1]}")
+        print("Prestamos asociados:")
+        cursor.execute("SELECT * FROM Prestamos WHERE libro_id = ?", (libro[6D[K
+(libro[0],))
+        prestamos = cursor.fetchall()
+        for prestamo in prestamos:
+            print(f"Fecha de préstamo: {prestamo[2]}, Fecha de devolución: [K
+{prestamo[3]}")
+    else:
+        print("No se encontró el libro")
+
+# Función para realizar un préstamo
+def realizar_prestamo(libro_id):
+    cursor.execute("SELECT * FROM Libros WHERE id = ?", (libro_id,))
+    libro = cursor.fetchone()
+    if libro:
+        fecha_actual = datetime.date.today()
+        fecha_devolucion = datetime.date.fromisoformat(input(f"Fecha de dev[3D[K
+devolución para el libro {libro[1]}: "))
+        cursor.execute("INSERT INTO Prestamos (libro_id, fecha_prestamo, fe[2D[K
+fecha_devolucion) VALUES (?, ?, ?)", (libro[0], fecha_actual, fecha_devoluc[13D[K
+fecha_devolucion))
+        print("Prestamo realizado con éxito!")
+    else:
+        print("No se encontró el libro")
+
+# Función para mostrar la cantidad total de libros prestados y el número de[2D[K
+de días que han pasado desde el último préstamo
+def mostrar_estado():
+    cursor.execute("SELECT COUNT(*) FROM Prestamos WHERE fecha_devolucion I[1D[K
+IS NULL")
+    libros_prestados = cursor.fetchone()[0]
+    cursor.execute("SELECT MAX(fecha_prestamo) FROM Prestamos")
+    ultima_fecha_prestamo = cursor.fetchone()[0]
+    if ultima_fecha_prestamo:
+        diferencia_dias = (datetime.date.today() - ultima_fecha_prestamo).d[24D[K
+ultima_fecha_prestamo).days
+        print(f"Libros prestados: {libros_prestados}")
+        print(f"Días desde el último préstamo: {diferencia_dias}")
+    else:
+        print("No hay préstamos realizados")
+
+# Interfaz de usuario
+while True:
+    print("1. Buscar libro")
+    print("2. Realizar préstamo")
+    print("3. Mostrar estado")
+    print("4. Salir")
+    opcion = input("Elija una opción: ")
+    if opcion == "1":
+        buscar_libro(input("Título o autor del libro (opcional): "))
+    elif opcion == "2":
+        realizar_prestamo(int(input("ID del libro a préstamo: ")))
+    elif opcion == "3":
+        mostrar_estado()
+    elif opcion == "4":
+        break
+    else:
+        print("Opción inválida. Intente de nuevo!")
+
+# Cerrar la base de datos
+conn.close()
+```
+Espero que esto te ayude a resolver el reto. ¡Buena suerte!
+
+[2026-04-25 18:38:45] LEVEL UP → 4
+
+[2026-04-25 18:39:47] ENTRENAMIENTO [REDACCION]: cómo escribir un ensayo argumentativo
+
+[2026-04-25 18:40:05] Redacción:
+Excelente tema! A continuación, te ofrezco un ejemplo de un párrafo de alta[4D[K
+alta calidad sobre cómo escribir un ensayo argumentativo:
+
+"El arte de construir un ensayo argumentativo radica en la capacidad para a[1D[K
+articular una idea coherente y convincente a partir de evidencias sólidas. [K
+Para lograr esto, es fundamental definir claramente el tema o problema que [K
+se quiere abordar, y posteriormente, desarrollar una línea de razonamiento [K
+lógico y bien estructurado que respalde la tesis argumentada. Esto implica [K
+identificar los puntos fuertes y débiles de la posición que se defiende, y [K
+contraponerlos con los argumentos opuestos, para finalmente, presentar una [K
+respuesta sólida y convincente a las objeciones. Además, es crucial selecci[7D[K
+seleccionar fuentes confiables y relevantes que apoyen la argumentación, y [K
+utilizar herramientas retóricas efectivas para comunicar de manera clara y [K
+persuasiva los planteamientos y conclusiones. En resumen, escribir un ensay[5D[K
+ensayo argumentativo requiere una habilidad para analizar información, orga[4D[K
+organizar pensamientos y comunicarse de manera efectiva."
+
+[2026-04-25 18:40:05] LEVEL UP → 5
+
+[2026-04-25 18:41:07] ENTRENAMIENTO [IDIOMAS]: vocabulario de negocios en inglés
+
+[2026-04-25 18:41:48] Lección de idioma:
+¡Claro! Aquí te presento una lección breve y práctica sobre vocabulario de [K
+negocios en inglés:
+
+**Tema:** Vocabulario de negocios - Contratos y Acuerdos
+
+**Objetivo:** Aprender a utilizar términos comunes en el ámbito empresarial[11D[K
+empresarial relacionados con contratos y acuerdos.
+
+**Ejercicios:**
+
+1. **Contract**
+English: "The company is willing to sign the contract by the end of the mon[3D[K
+month."
+Spanish: "La empresa está dispuesta a firmar el contrato antes del fin de m[1D[K
+mes."
+
+**Nota:** En inglés, "contract" se refiere a un acuerdo o tratado entre dos[3D[K
+dos partes, mientras que en español se utiliza el término "contrato".
+
+2. **Agreement**
+English: "We reached an agreement on the terms of the partnership."
+Spanish: "Llegamos a un acuerdo sobre los términos de la asociación."
+
+**Nota:** En inglés, "agreement" se refiere a un pacto o convenio entre dos[3D[K
+dos partes, mientras que en español se utiliza el término "acuerdo".
+
+3. **Pact**
+English: "The two companies made a pact to collaborate on the new project."[9D[K
+project."
+Spanish: "Las dos empresas hicieron un pacto para colaborar en el [K
+nuevo proyecto."
+
+**Nota:** En inglés, "pact" se refiere a un acuerdo o compromiso entre dos [K
+partes, mientras que en español se utiliza el término "pacto".
+
+4. **Terms**
+English: "The terms of the contract are very clear."
+Spanish: "Los términos del contrato son muy claros."
+
+**Nota:** En inglés, "terms" se refiere a las condiciones o requisitos de u[1D[K
+un acuerdo o contrato, mientras que en español se utiliza el mismo término [K
+"términos".
+
+5. **Clause**
+English: "The clause in the contract states that all payments must be made [K
+on time."
+Spanish: "La cláusula del contrato establece que todos los pagos deben ser [K
+realizados a tiempo."
+
+**Nota:** En inglés, "clause" se refiere a una parte específica de un contr[5D[K
+contrato o acuerdo, mientras que en español se utiliza el término "cláusula[9D[K
+"cláusula".
+
+**Ejercicios para practicar:**
+
+* Traducir las siguientes oraciones del inglés al español:
+	+ "The company has signed the contract and is now ready to begin production[10D[K
+production."
+	+ "We need to agree on the terms of the partnership before we can move forw[4D[K
+forward."
+* Crear un contrato o acuerdo entre dos empresas ficticias y utilizar los t[1D[K
+términos aprendidos en la lección.
+
+**Conclusión:** Espero que esta lección te haya sido útil para aprender voc[3D[K
+vocabulario de negocios en inglés relacionado con contratos y acuerdos. Rec[3D[K
+Recuerda practicar y aplicar estos términos en contextos reales para mejora[6D[K
+mejorar tu comprensión y comunicación en inglés. ¡Buena suerte!
+
+[2026-04-25 18:41:48] LEVEL UP → 6
+
+[2026-04-25 18:42:50] ENTRENAMIENTO [REDACCION]: redacción de correos profesionales
+
+[2026-04-25 18:43:07] Redacción:
+Excelente tema! A continuación, te presento un párrafo que destaca la impor[5D[K
+importancia de escribir correos electrónicos profesionales:
+
+La redacción de correos electrónicos profesionales es un elemento clave en [K
+el día a día laboral. Un correo electrónico bien estructurado y escrito pue[3D[K
+puede marcar la diferencia entre una comunicación efectiva y una desorganiz[10D[K
+desorganizada. Al escribir un correo electrónico profesional, debemos consi[5D[K
+considerar varios factores clave: la claridad en la exposición de nuestros [K
+objetivos o necesidades, la brevedad y concisión en el mensaje, la formalid[8D[K
+formalidad y respeto en el tono utilizado, y la presencia de un claro llama[5D[K
+llamado a la acción. Al mismo tiempo, es fundamental respetar las normas de[2D[K
+de comunicación empresarial y evitar errores gramaticales o de ortografía q[1D[K
+que puedan generar desconfianza en los receptores. Al escribir correos elec[4D[K
+electrónicos profesionales, podemos establecer una buena impresión, fortale[7D[K
+fortalecer nuestros lazos con clientes y colegas, y contribuir al éxito de [K
+nuestras empresas.
+
+[2026-04-25 18:43:07] LEVEL UP → 7
+
+[2026-04-25 18:44:09] ENTRENAMIENTO [CODIGO]: bases de datos SQLite en Python
+
+[2026-04-25 18:44:48] Reto de código:
+¡Claro! Aquí te dejo el reto:
+
+**Reto:** "Biblioteca Digital"
+
+Crea una base de datos SQLite utilizando Python con la biblioteca `sqlite3`[9D[K
+`sqlite3`. La base de datos debe contener las siguientes tablas y campos:
+
+* **Autores**: `id` (clave primaria), `nombre`, `apellido`
+* **Libros**: `id` (clave primaria), `titulo`, `autor_id` (llave foránea qu[2D[K
+que hace referencia a la tabla Autores)
+* **Editoriales`: `id` (clave primaria), `nombre`
+
+La tarea consiste en:
+
+1. Crear la base de datos y las tablas mencionadas.
+2. Insertar los siguientes registros:
+	* 3 autores: "John Doe", "Jane Smith", "Albert Einstein"
+	* 4 libros con sus respectivos autores (utiliza los id de los autores inser[5D[K
+insertados):
+		+ "El Señor de los Anillos" - John Doe
+		+ "To Kill a Mockingbird" - Jane Smith
+		+ "La Teoría de la Relatividad" - Albert Einstein
+		+ "1984" - John Doe
+3. Realizar una consulta SQL para obtener la lista de libros escritos por a[1D[K
+autores que comienzan con la letra "J".
+
+¡Buena suerte!
+
+Solución:
+Aquí te dejo el código:
+```python
+import sqlite3
+
+# Conectar a la base de datos SQLite
+conn = sqlite3.connect("biblioteca.db")
+
+# Crear las tablas
+cursor = conn.cursor()
+cursor.execute("""
+    CREATE TABLE Autores (
+        id INTEGER PRIMARY KEY,
+        nombre TEXT,
+        apellido TEXT
+    );
+""")
+cursor.execute("""
+    CREATE TABLE Libros (
+        id INTEGER PRIMARY KEY,
+        titulo TEXT,
+        autor_id INTEGER,
+        FOREIGN KEY (autor_id) REFERENCES Autores(id)
+    );
+""")
+cursor.execute("""
+    CREATE TABLE Editoriales (
+        id INTEGER PRIMARY KEY,
+        nombre TEXT
+    );
+""")
+
+# Insertar registros en la tabla Autores
+cursor.execute("INSERT INTO Autores (nombre, apellido) VALUES ('John Doe', [K
+NULL);")
+cursor.execute("INSERT INTO Autores (nombre, apellido) VALUES ('Jane Smith'[6D[K
+Smith', NULL);")
+cursor.execute("INSERT INTO Autores (nombre, apellido) VALUES ('Albert Eins[4D[K
+Einstein', NULL);")
+
+# Obtener los ids de los autores
+autores = cursor.execute("SELECT id FROM Autores").fetchall()
+autor_ids = [a[0] for a in autores]
+
+# Insertar registros en la tabla Libros
+cursor.execute("INSERT INTO Libros (titulo, autor_id) VALUES ('El Señor de [K
+los Anillos', ?);", (autor_ids[0],))
+cursor.execute("INSERT INTO Libros (titulo, autor_id) VALUES ('To Kill a Mo[2D[K
+Mockingbird', ?);", (autor_ids[1],))
+cursor.execute("INSERT INTO Libros (titulo, autor_id) VALUES ('La Teoría de[2D[K
+de la Relatividad', ?);", (autor_ids[2],))
+cursor.execute("INSERT INTO Libros (titulo, autor_id) VALUES ('1984', ?);",[5D[K
+?);", (autor_ids[0],))
+
+# Insertar registros en la tabla Editoriales
+cursor.execute("INSERT INTO Editoriales (nombre) VALUES ('Editorial A');")
+cursor.execute("INSERT INTO Editoriales (nombre) VALUES ('Editorial B');")
+
+# Realizar consulta para obtener libros escritos por autores que comienzan [K
+con la letra "J"
+cursor.execute("""
+    SELECT L.titulo
+    FROM Libros L
+    INNER JOIN Autores A ON L.autor_id = A.id
+    WHERE A.nombre LIKE 'J%' OR A.apellido LIKE 'J%';
+""")
+
+# Mostrar resultados de la consulta
+results = cursor.fetchall()
+for row in results:
+    print(row[0])
+
+# Cerrar la conexión a la base de datos
+conn.close()
+```
+
+[2026-04-25 18:44:49] LEVEL UP → 8
+
+[2026-04-25 18:45:50] ENTRENAMIENTO [REDACCION]: storytelling en comunicación empresarial
+
+[2026-04-25 18:46:02] Redacción:
+Excelente tema! Aquí te dejo un párrafo que resume el poder del storytellin[11D[K
+storytelling en la comunicación empresarial:
+
+"El storytelling es el alma de la comunicación empresarial efectiva. Al nar[3D[K
+narrar historias acerca de productos, servicios o valores corporativos, las[3D[K
+las empresas pueden conectar emocionalmente con sus audiencias y transmitir[10D[K
+transmitir mensajes más persuasivos. Cuando los líderes y marcas comparten [K
+relatos que transmiten valores, objetivos y pasiones, logran crear unazos m[1D[K
+más estrechos con su público objetivo. Esto se traduce en mayor fidelidad, [K
+lealtad y engagement, ya que las personas responden mejor a historias que a[1D[K
+a simples datos o estadísticas. Además, el storytelling permite a las empre[5D[K
+empresas humanizar sus marcas y destacar la diferencia entre ellas y la com[3D[K
+competencia, lo que les da un plus competitivo en el mercado. En resumen, e[1D[K
+el storytelling es una herramienta poderosa para construir relaciones durad[5D[K
+duraderas con los clientes y stakeholders, y para transmitir la identidad y[1D[K
+y el propósito de la empresa de manera efectiva."
+
+[2026-04-25 18:46:02] LEVEL UP → 9
+
+[2026-04-25 18:47:04] ENTRENAMIENTO [REDACCION]: técnicas de escritura persuasiva
+
+[2026-04-25 18:47:16] Redacción:
+Excelente tema! A continuación, te presento un párrafo ejemplar sobre técni[5D[K
+técnicas de escritura persuasiva:
+
+"La escritura persuasiva es el arte de convencer y mover a las personas a t[1D[K
+través del lenguaje. Para lograr este objetivo, es fundamental entiender al[2D[K
+al público objetivo y saber qué les motiva y qué los hace reaccionar. Una b[1D[K
+buena técnica de escritura persuasiva consiste en crear un llamado a la acc[3D[K
+acción claro y directo, que conecte con las necesidades y objetivos del lec[3D[K
+lector. Además, es crucial utilizar un tono respetuoso y autorizado, sin ol[2D[K
+olvidar el poder de las estadísticas y los ejemplos convincentes para respa[5D[K
+respaldar tus argumentos. Sin embargo, lo más importante es crear un discur[6D[K
+discurso que sea auténtico y sincero, ya que la persuasión no se basa en la[2D[K
+la manipulación, sino en la conexión con la audiencia y el respeto a sus se[2D[K
+sentimientos y necesidades. Al combinar estas técnicas, cualquier escritor [K
+puede convertirse en un verdadero maestro de la persuasión."
+
+[2026-04-25 18:47:17] LEVEL UP → 10
+
+[2026-04-25 18:48:18] ENTRENAMIENTO [ECONOMIA]: comercio exterior y aranceles
+
+[2026-04-25 18:48:56] Análisis económico:
+Excelente tema! A continuación, te presento los 5 puntos clave sobre comerc[6D[K
+comercio exterior y aranceles:
+
+**1. Definición del comercio exterior**: El comercio exterior se refiere a [K
+las operaciones de compraventa de bienes o servicios que tienen lugar entre[5D[K
+entre diferentes países o regiones geográficamente dispares. Esto incluye l[1D[K
+la importación y exportación de productos, servicios financieros, turismo y[1D[K
+y transporte marítimo.
+
+**2. Concepto de aranceles**: Los aranceles son impuestos cobrados por el E[1D[K
+Estado sobre las importaciones de bienes y servicios que se venden en un pa[2D[K
+país. Estos impuestos pueden ser fijos o variables y su objetivo es protege[7D[K
+proteger a la industria nacional, recaudar ingresos para el Estado o promov[6D[K
+promover la producción local.
+
+**3. Tipos de aranceles**: Existiendo varios tipos de aranceles, podemos me[2D[K
+mencionar los siguientes:
+
+* **Arancel ad valorem**: Es un impuesto que se aplica sobre el valor de lo[2D[K
+los bienes importados.
+* **Arancel específico**: Es un impuesto que se cobra por unidad de product[7D[K
+producto importado (por ejemplo, dólares por tonelada).
+* **Arancel antidumping**: Se aplica para proteger a la industria nacional [K
+de productos importados a precios abarató.
+
+**4. Efectos de los aranceles sobre el comercio internacional**: Los arance[6D[K
+aranceles pueden afectar negativamente al comercio internacional, ya que:
+
+* **Limitan la oferta**: Los aranceles aumentan el costo de los bienes impo[4D[K
+importados, lo que puede disminuir la demanda y la cantidad de productos di[2D[K
+disponibles.
+* **Influyen en la elección de proveedores**: Las empresas pueden elegir a [K
+proveedores locales en lugar de importar productos para evitar los arancele[8D[K
+aranceles.
+* **Generan distorsiones en el mercado**: Los aranceles pueden crear desequ[6D[K
+desequilibrios en el mercado, ya que algunas empresas o sectores pueden ben[3D[K
+beneficiarse más que otros.
+
+**5. Impacto sobre la economía nacional**: La aplicación de aranceles puede[5D[K
+puede tener efectos positivos y negativos sobre la economía nacional, como:[5D[K
+como:
+
+* **Generan ingresos para el Estado**: Los aranceles pueden ser una fuente [K
+importante de ingresos para el Estado.
+* **Promueven la producción local**: Los aranceles pueden fomentar la produ[5D[K
+producción local y la creación de empleo en sectores protegidos.
+* **Pueden generar distorsiones y dañar la economía en general**: Sin embar[5D[K
+embargo, si los aranceles son excesivos o discriminatorios, pueden afectar [K
+negativamente a la economía en general.
+
+Espero que esta información te haya sido útil. ¡Si tienes alguna pregunta o[1D[K
+o deseas profundizar más en este tema, no dudes en preguntarme!
+
+[2026-04-25 18:48:56] LEVEL UP → 11
+
+[2026-04-25 18:49:57] ENTRENAMIENTO [IDIOMAS]: gramática avanzada en inglés
+
+[2026-04-25 18:50:16] Lección de idioma:
+¡Excelente elección! A continuación, te presento una lección breve y prácti[6D[K
+práctica sobre gramática avanzada en inglés.
+
+**Lección: Verbos modales**
+
+Los verbos modales son un tipo de verbo que expresan posibilidades, necesid[7D[K
+necesidades o deseos. En inglés, los verbos modales más comunes son:
+
+* Can (poder)
+* Could (podría haber podido)
+* May (podría)
+* Might (podría)
+* Shall (debería)
+* Should (debiera)
+* Will (vaya a)
+* Would (hubiera)
+
+**Ejemplo 1:** Can you speak French?
+
+**Traducción al español:** ¿Puedes hablar francés?
+
+En este ejemplo, el verbo "can" indica la capacidad de hablar francés.
+
+**Ejemplo 2:** I would like to go to the movies tonight.
+
+**Traducción al español:** Me gustaría ir al cine esta noche.
+
+En este ejemplo, el verbo "would" expresa una preferencia o deseo.
+
+**Ejercicio práctico:**
+
+1. Can you speak Spanish? (¿Puedes hablar español?)
+2. Should I take a taxi or walk? (Debería tomar un taxi o caminar)
+3. May I have the menu, please? (Podría tener la carta, por favor)
+
+**Tips y Consejos:**
+
+* Los verbos modales se usan para expresar posibilidades, necesidades o des[3D[K
+deseos.
+* Los verbos modales pueden ser utilizados en diferentes contextos, como pe[2D[K
+peticiones, sugerencias o prohibiciones.
+* Asegúrate de usar los verbos modales correctamente según el contexto y la[2D[K
+la intención que desees transmitir.
+
+Espero que esta lección te haya sido útil. ¡Buena suerte con tu práctica de[2D[K
+de inglés!
+
+[2026-04-25 18:50:17] LEVEL UP → 12
+
+[2026-04-25 18:51:18] ENTRENAMIENTO [REDACCION]: cómo escribir un ensayo argumentativo
+
+[2026-04-25 18:51:31] Redacción:
+Excelente tarea! A continuación, te presento un párrafo ejemplo sobre cómo [K
+escribir un ensayo argumentativo:
+
+"La construcción de un ensayo argumentativo requiere la habilidad de presen[6D[K
+presentar una idea central con claridad y convicción. Para lograr esto, es [K
+fundamental establecer un marco sólido para la tesis, que debe ser clara, e[1D[K
+específica y falsable. A continuación, se deben desarrollar varias pruebas [K
+y ejemplos que apoyen la idea principal, utilizando técnicas como la analog[6D[K
+analogía, la autoridad y el razonamiento lógico. Es importante mencionar qu[2D[K
+que no basta con presentar una serie de hechos o estadísticas; es necesario[9D[K
+necesario interpretar y analizar los datos para mostrar cómo se relacionan [K
+con la tesis y apoyan la argumentación. Al mismo tiempo, es fundamental res[3D[K
+responder a posibles objeciones y considerar contrapuestas para fortalecer [K
+la posición argumentativa y demostrar que se ha abordado el tema de manera [K
+exhaustiva y convincente."
+
+Espero que este ejemplo te sea útil y te inspiren a escribir ensayos argume[6D[K
+argumentativos efectivos. ¡Buena suerte!
+
+[2026-04-25 18:51:31] LEVEL UP → 13
+
+[2026-04-25 18:52:32] ENTRENAMIENTO [ECONOMIA]: teoría económica keynesiana vs austriaca
+
+[2026-04-25 18:53:13] Análisis económico:
+Excelente tema! A continuación, te presento los 5 puntos clave de la teoría[6D[K
+teoría económica keynesiana vs austriaca:
+
+**Punto 1: Visión sobre el papel del Estado en la economía**
+La teoría keynesiana sostiene que el Estado tiene un importante papel en la[2D[K
+la regulación y estabilización de la economía. Según Keynes, los gobiernos [K
+deben intervenir cuando se produce una crisis económica para estimular el c[1D[K
+crecimiento y evitar la depresión. Por otro lado, la teoría austriaca consi[5D[K
+considera que el Estado debe ser minimalista y no intervenir en la economía[8D[K
+economía, ya que esto puede generar distorsiones y perjudicar la eficiencia[10D[K
+eficiencia.
+
+**Punto 2: Enfoque sobre la demanda vs oferta**
+La teoría keynesiana enfoca su atención en la demanda como el motor del cre[3D[K
+crecimiento económico. Según Keynes, la demanda es lo que impulsa la econom[6D[K
+economía y el Estado debe intervenir para estimularla cuando se produce una[3D[K
+una crisis. Por otro lado, la teoría austriaca se centra en la oferta como [K
+la fuerza motriz de la economía. Los austriacos creen que los precios y sal[3D[K
+salarios están determinados por las preferencias y oportunidades individual[10D[K
+individuales, lo que implica que la oferta es más importante para el crecim[6D[K
+crecimiento económico.
+
+**Punto 3: Interpretación del ciclo económico**
+La teoría keynesiana ve el ciclo económico como un proceso de crecimiento e[1D[K
+económico interrumpido por crisis periódicas. Según Keynes, las crisis son [K
+inevitables y el Estado debe intervenir para mitigar sus efectos. Por otro [K
+lado, la teoría austriaca considera que el ciclo económico es una respuesta[9D[K
+respuesta a cambios en las preferencias y oportunidades individuales, lo qu[2D[K
+que implica que las crisis pueden ser evitadas mediante políticas monetaria[9D[K
+monetarias y fiscales responsables.
+
+**Punto 4: Enfoque sobre la inflación y el desempleo**
+La teoría keynesiana sostiene que la política monetaria (la cantidad de din[3D[K
+dinero en circulación) es la herramienta principal para controlar la inflac[6D[K
+inflación y el desempleo. Según Keynes, si se produce una crisis económica,[10D[K
+económica, los gobiernos deben aumentar la oferta monetaria para estimular [K
+el crecimiento y reducir el desempleo. Por otro lado, la teoría austriaca c[1D[K
+considera que la política monetaria es ineficaz y puede generar inflación y[1D[K
+y distorsiones en la economía. En su lugar, los austriacos proponen polític[7D[K
+políticas fiscales responsables para controlar la inflación y el desempleo.[10D[K
+desempleo.
+
+**Punto 5: Consecuencias para la toma de decisiones económicas**
+La teoría keynesiana sugiere que las autoridades económicas deben interveni[9D[K
+intervenir activamente en la economía para evitar crisis y estimular el cre[3D[K
+crecimiento. Por otro lado, la teoría austriaca recomienda una política eco[3D[K
+económica más laissez-faire, es decir, dejar que los mercados funcionen sin[3D[K
+sin intervención estatal. Los austriacos consideran que la regulación estat[5D[K
+estatal puede generar distorsiones y perjudicar la eficiencia.
+
+Espero que esta breve revisión te haya sido útil.
+
+[2026-04-25 18:53:14] LEVEL UP → 14
+
+[2026-04-25 21:15:11] 
+==================================================
+MODO AUTONOMO - 900 ciclos
+==================================================
+
+[2026-04-25 21:16:12] IDIOMAS [expresiones idiomaticas en ingles]:
+¡Hola! Soy feliz de poder crear esta lección práctica para ti. En ella, te [K
+presento algunas expresiones idiomáticas en inglés que son comunes en el le[2D[K
+lenguaje cotidiano.
+
+**Lección: Expresiones Idiomaticas en Inglés**
+
+**1. "Break a leg!" (¡Buena suerte!)**
+
+Significa: ¡Buena suerte! Lo usualmente se dice antes de una presentación o[1D[K
+o un desempeño importante.
+
+Ejemplo: "You're going to do great on your speech, break a leg!"
+
+Traducción al español: ¡Buena suerte!
+
+**2. "Cost an arm and a leg" (Cuestan un brazo y una pierna)**
+
+Significa: algo que cuesta mucho dinero.
+
+Ejemplo: "That new car costs an arm and a leg! I'll have to stick with my o[1D[K
+old one."
+
+Traducción al español: Cuestan un brazo y una pierna!
+
+**3. "In a nutshell" (En resumen)**
+
+Significa: decir algo en pocas palabras.
+
+Ejemplo: "The new policy can be summed up in a nutshell: less work and more[4D[K
+more pay."
+
+Traducción al español: En resumen...
+
+**4. "Bite off more than you can chew" (Tomar más de lo que puedes masticar[8D[K
+masticar)**
+
+Significa: intentar hacer demasiadas cosas al mismo tiempo.
+
+Ejemplo: "I think I've bitten off more than I can chew with this new projec[6D[K
+project, it's too much!"
+
+Traducción al español: Tomar más de lo que puedes masticar...
+
+**5. "Cut to the chase" (Vamos al grano)**
+
+Significa: no hacer rodeos y llegar al punto principal.
+
+Ejemplo: "Let's cut to the chase, what do you want to talk about?"
+
+Traducción al español: Vamos al grano...
+
+**6. "Give someone the benefit of the doubt" (Dar alguien el beneficio del [K
+duda)**
+
+Significa: darle una oportunidad a alguien antes de juzgarlo.
+
+Ejemplo: "I think we should give him the benefit of the doubt, he's usually[7D[K
+usually very reliable."
+
+Traducción al español: Dar alguien el beneficio del duda...
+
+**7. "In cold blood" (Con sangre fría)**
+
+Significa: hacer algo con calma y sin emoción.
+
+Ejemplo: "The murderer committed the crime in cold blood, without any remor[5D[K
+remorse."
+
+Traducción al español: Con sangre fría...
+
+**8. "Make a mountain out of a molehill" (Hacer una montaña de un cerrojo)*[9D[K
+cerrojo)**
+
+Significa: enfatizar algo más de lo que es necesario.
+
+Ejemplo: "Stop making such a big deal about it, it's just a small problem."[9D[K
+problem."
+
+Traducción al español: Hacer una montaña de un cerrojo...
+
+**9. "On the same page" (En la misma página)**
+
+Significa: estar de acuerdo o tener la misma opinión.
+
+Ejemplo: "I think we're on the same page about this project, let's move for[3D[K
+forward."
+
+Traducción al español: En la misma página...
+
+**10. "Take it with a grain of salt" (Tomarlo con una granada de sal)**
+
+Significa: no creer todo lo que se dice y ser un poco cínico.
+
+Ejemplo: "I take everything he says with a grain of salt, I don't trust him[3D[K
+him."
+
+Traducción al español: Tomarlo con una granada de sal...
+
+¡Espero que esta lección práctica te sea útil! Recuerda que la clave para d[1D[K
+dominar el inglés es practicar y usar estas expresiones idiomáticas en tus [K
+conversaciones cotidianas. ¡Buena suerte!
+
+[2026-04-25 21:16:14] LEVEL UP -> 24
+
+[2026-04-25 21:16:46] REDACCION [como escribir un ensayo argumentativo]:
+La escritura de un ensayo argumentativo es una tarea que requiere no solo h[1D[K
+habilidades lingüísticas, sino también una sólida comprensión del tema y la[2D[K
+la capacidad para presentar convincentemente su punto de vista. Para empeza[6D[K
+empezar, es importante definir claramente el tema o la cuestión sobre la qu[2D[K
+que se va a escribir, y establecer un objetivo claro para el ensayo. A cont[4D[K
+continuación, es necesario desarrollar una posición sólida y apoyada en evi[3D[K
+evidencias, sean éstas citas de expertos, estadísticas o simples hechos ver[3D[K
+verificables. La estructura del ensayo debe ser lógica y clara, con seccion[7D[K
+secciones bien definidas que permitan al lector seguir el razonamiento y la[2D[K
+la argumentación. Es fundamental también utilizar un tono persuasivo y conv[4D[K
+convincente, sin caer en la demagogia ni en el uso excesivo de jargon técni[5D[K
+técnico. Al final, el ensayo debe ser una presentación coherente y bien est[3D[K
+estructurada que respalde su posición con argumentos sólidos y demostracion[12D[K
+demostraciones convincentes, dejando al lector con un sentido claro de la i[1D[K
+importancia y relevancia del tema.
+
+[2026-04-25 21:16:47] LEVEL UP -> 25
